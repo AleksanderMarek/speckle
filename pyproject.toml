@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speckle"
+version = "0.0.1"
+description = "Speckle patterns and virtual experiments for digital image correlation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE.txt"]
+authors = [{ name = "Alex Marek", email = "aleksander.marek.pl@gmail.com" }]
+dependencies = ["numpy", "scipy", "pillow", "matplotlib"]
+
+[project.optional-dependencies]
+# Python 3.10 only, and not on PyPI: see Installation in README.md.
+# bpy contains mathutils.
+render = ["bpy==3.4.0"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

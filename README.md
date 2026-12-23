@@ -36,13 +36,20 @@ such as optimal settings for the renderer, expected noise floor due to
 rendering, comparison against MatchID's renderer ImDef engine etc. 
 
 ## Installation
-To install the software, simply clone the repository and use 
-the requirements.txt file to install the neccessary dependencies. Please note that
-bpy module is sufficient to produce images with this library, however if one
-wanted to inspect/adjust the blender scene in a GUI, a separate blender 
-installation is needed. Blender can be found at: https://www.blender.org/
+Clone the repository and, in its folder, run
 
-NOTE: Currently using blender 3.4.0, which is compatible with python 3.10.x
+    pip install .
+
+This is enough for speckle patterns (`SpeckleImage`), with Python 3.10 or later.
+
+Virtual experiments (`VirtExp`) also need `bpy` 3.4.0, Blender as a Python
+module. It works with Python 3.10 only and comes from Blender's own server, as
+PyPI does not hold this version:
+
+    pip install ".[render]" --extra-index-url https://download.blender.org/pypi/
+
+To inspect or adjust a scene in a GUI, install Blender itself as well:
+https://www.blender.org/
 
 # Using the library
 

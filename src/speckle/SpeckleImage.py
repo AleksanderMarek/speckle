@@ -8,7 +8,6 @@ TODO:
 
 import math
 import numpy as np
-import numpy.matlib 
 from PIL import Image
 from matplotlib import pyplot as plt
 from scipy import ndimage

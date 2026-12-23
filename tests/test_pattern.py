@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from PIL import Image
 
 from speckle import SpeckleImage
 
@@ -85,3 +86,18 @@ def test_seed():
     # The numpy seed still works, and gives the same pattern
     np.random.seed(5)
     assert np.array_equal(pattern(None), pattern(5))
+
+
+def test_save(tmp_path):
+    im = SpeckleImage((60, 40), 4, seed=0)
+    im.set_physical_dim((10, 10), 0.5, 254)
+    pattern = im.gen_pattern()
+    im.im_save(tmp_path / "pattern.tiff")
+    with Image.open(tmp_path / "pattern.tiff") as saved:
+        assert np.array_equal(np.asarray(saved), pattern)
+        # Blender scales the pattern on the specimen by this resolution
+        assert saved.info["dpi"] == pytest.approx((254, 254))
+    im.generate_norm_map()
+    im.grad_save(tmp_path / "normals.tiff")
+    with Image.open(tmp_path / "normals.tiff") as saved:
+        assert np.array_equal(np.asarray(saved), im.norm_map)
