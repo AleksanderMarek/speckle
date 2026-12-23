@@ -87,10 +87,10 @@ class SpeckleImage:
                                 self.binarised_high, 
                                 self.binarised_low)*255).astype('uint8')
         if self.noise_mag is not None:
-            self.pattern += np.random.normal(
-                                0, 
-                                self.noise_mag, 
-                                size=self.pattern.shape).astype('uint8')
+            # Add in floating point: uint8 would wrap around at 0 and 255
+            noisy = self.pattern + np.random.normal(
+                0, self.noise_mag, size=self.pattern.shape)
+            self.pattern = np.clip(np.rint(noisy), 0, 255).astype('uint8')
 
     # Plots the image of the pattern
     def im_show(self):

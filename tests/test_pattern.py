@@ -40,3 +40,20 @@ def test_physical_size():
     im.set_physical_dim((25.4, 50.8), 1.27, 100)
     assert im.image_size == (100, 200)
     assert im.speckle_size == pytest.approx(5)
+
+
+def test_noise_is_small():
+    """Noise moves grey levels by its own size and does not wrap at 0 or 255."""
+    def pattern(noise_mag):
+        np.random.seed(2)
+        return SpeckleImage((200, 200), 4, binary_low=0.2, binary_high=0.8,
+                            noise_mag=noise_mag).gen_pattern().astype(float)
+    noise = pattern(3) - pattern(None)
+    assert noise.mean() == pytest.approx(0, abs=0.1)
+    assert noise.std() == pytest.approx(3, rel=0.05)
+
+    np.random.seed(2)
+    clean = SpeckleImage((200, 200), 4).gen_pattern()
+    np.random.seed(2)
+    noisy = SpeckleImage((200, 200), 4, noise_mag=3).gen_pattern()
+    assert np.array_equal(noisy > 127, clean > 127)
