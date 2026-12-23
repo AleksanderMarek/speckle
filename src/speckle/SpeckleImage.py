@@ -19,7 +19,10 @@ class SpeckleImage:
     # Constructor
     def __init__(self, image_size, speckle_size, algorithm='optim', 
                  DPI=450, binary_high=1.0, binary_low=0.0, noise_mag=None,
-                 normal_map_filter=3, bin_threshold=0.5):
+                 normal_map_filter=3, bin_threshold=0.5, seed=None):
+        # seed makes the results of this object repeatable. Without it the
+        # global state of numpy is used, which np.random.seed sets
+        self.rng = np.random if seed is None else np.random.RandomState(seed)
         image_size = tuple(tuple(map(int, image_size)))
         self.image_size = image_size
         self.speckle_size = speckle_size
@@ -68,7 +71,7 @@ class SpeckleImage:
         # to produce the image. All points of the ring have magnitude 1 and
         # a random phase between 0 and 360 degrees
         fft_ring = np.argwhere(np.abs(dist-fft_radius)<=fft_threshold)
-        phase = 2*math.pi*np.random.rand(fft_ring.shape[0])
+        phase = 2*math.pi*self.rng.rand(fft_ring.shape[0])
         canvas[fft_ring[:,0], fft_ring[:,1]] = np.exp(1j*phase)
         speckle_im = np.fft.ifft2(np.fft.ifftshift(canvas))
         speckle_im = np.real(speckle_im)
@@ -87,7 +90,7 @@ class SpeckleImage:
                                 self.binarised_low)*255).astype('uint8')
         if self.noise_mag is not None:
             # Add in floating point: uint8 would wrap around at 0 and 255
-            noisy = self.pattern + np.random.normal(
+            noisy = self.pattern + self.rng.normal(
                 0, self.noise_mag, size=self.pattern.shape)
             self.pattern = np.clip(np.rint(noisy), 0, 255).astype('uint8')
 
@@ -138,13 +141,13 @@ class SpeckleImage:
         # R channel
         mean_mat = mat_one * 127
         std_mat = 30*np.multiply(mat_one, binary_map[:, :, None]) 
-        R = np.random.normal(mean_mat, std_mat).astype('uint8')    
+        R = self.rng.normal(mean_mat, std_mat).astype('uint8')    
         # G channel    
         mean_mat = mat_one * 127
         std_mat = 30*np.multiply(mat_one, binary_map[:, :, None]) 
-        G = np.random.normal(mean_mat, std_mat).astype('uint8')    
+        G = self.rng.normal(mean_mat, std_mat).astype('uint8')    
         # B channel
-        B = np.random.uniform(0, 255, mat_one.shape).astype('uint8')     
+        B = self.rng.uniform(0, 255, mat_one.shape).astype('uint8')     
         self.norm_map = np.dstack([R, G, B])
         self.norm_map = ndimage.median_filter(self.norm_map,
                                               self.normal_map_filter)

@@ -73,3 +73,15 @@ def test_no_peak_at_the_origin(monkeypatch):
     SpeckleImage((512, 512), 4).gen_pattern()
     field = np.real(fields[0])
     assert np.abs(field).max() < 8 * field.std()
+
+
+def test_seed():
+    def pattern(seed):
+        im = SpeckleImage((60, 40), 4, noise_mag=3, seed=seed)
+        return im.gen_pattern()
+    assert np.array_equal(pattern(5), pattern(5))
+    assert not np.array_equal(pattern(5), pattern(6))
+    assert not np.array_equal(pattern(None), pattern(None))
+    # The numpy seed still works, and gives the same pattern
+    np.random.seed(5)
+    assert np.array_equal(pattern(None), pattern(5))
