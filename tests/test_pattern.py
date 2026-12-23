@@ -57,3 +57,19 @@ def test_noise_is_small():
     np.random.seed(2)
     noisy = SpeckleImage((200, 200), 4, noise_mag=3).gen_pattern()
     assert np.array_equal(noisy > 127, clean > 127)
+
+
+def test_no_peak_at_the_origin(monkeypatch):
+    """The random phase covers the full circle, so no point adds up in phase.
+
+    With phases of only 0 to 81 degrees the field peaks at the corners of the
+    canvas, 60 standard deviations high. Normal noise stays below about 6.
+    """
+    fields = []
+    ifft2 = np.fft.ifft2
+    monkeypatch.setattr(
+        np.fft, "ifft2", lambda a: fields.append(ifft2(a)) or fields[-1])
+    np.random.seed(3)
+    SpeckleImage((512, 512), 4).gen_pattern()
+    field = np.real(fields[0])
+    assert np.abs(field).max() < 8 * field.std()

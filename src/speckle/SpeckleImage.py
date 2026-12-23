@@ -65,12 +65,11 @@ class SpeckleImage:
         # speckles (one black and one white)
         fft_radius = 0.5*math.floor(canvas_size/self.speckle_size)
         # Construct the ring in the fourier space and use inverse FFT 
-        # to produce the image. Add random element to the phase of the 
-        # FFT ring (imaginary part)
+        # to produce the image. All points of the ring have magnitude 1 and
+        # a random phase between 0 and 360 degrees
         fft_ring = np.argwhere(np.abs(dist-fft_radius)<=fft_threshold)
-        canvas[fft_ring[:,0], fft_ring[:,1]] = 1.0
-        canvas[fft_ring[:,0], fft_ring[:,1]] \
-            += np.random.rand(fft_ring.shape[0])*1j*2*math.pi
+        phase = 2*math.pi*np.random.rand(fft_ring.shape[0])
+        canvas[fft_ring[:,0], fft_ring[:,1]] = np.exp(1j*phase)
         speckle_im = np.fft.ifft2(np.fft.ifftshift(canvas))
         speckle_im = np.real(speckle_im)
         # Crop the image to the desired size
